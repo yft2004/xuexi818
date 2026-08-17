@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>叶锋涛 · 个人学习及生活空间</title>
+  <!--
+  ============================================================
+  这个站点用来「记录自己」+「存放学习资料」，纯静态、零依赖。
+  怎么用：
+  1. 改名字/简介：搜索对应中文替换
+  2. 写记录：在 <section id="journal"> 里复制一段 <details> 改成你的内容
+  3. 加资料：把文件丢进「资料库/对应分类」文件夹，
+     再到 <section id="resources"> 对应分类下加一条 <li><a href="...">链接</a></li>
+  4. 头像：把 <div class="avatar">叶</div> 换成 <img src="头像.jpg" alt="头像" />
+  5. 改完双击本文件用浏览器打开即可
+  ============================================================
+-->
+  <style>
+    :root {
+      --bg-1: #f6f8fb;
+      --bg-2: #e9eef6;
+      --fg: #1c2330;
+      --muted: #6b7686;
+      --card: rgba(255, 255, 255, 0.62);
+      --border: rgba(0, 0, 0, 0.07);
+      --accent: #4f7cff;
+      --accent-2: #9d6bff;
+      --shadow: 0 18px 50px rgba(31, 41, 71, 0.12);
+    }
+
+    [data-theme="dark"] {
+      --bg-1: #0e1117;
+      --bg-2: #161b24;
+      --fg: #e8edf5;
+      --muted: #93a0b4;
+      --card: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #6e93ff;
+      --accent-2: #b18bff;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      color: var(--fg);
+      background: radial-gradient(1200px 800px at 50% -10%, var(--bg-2), var(--bg-1));
+      min-height: 100%;
+      transition: background .4s ease, color .4s ease;
+      padding-bottom: 48px;
+    }
+
+    .toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 50;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      cursor: pointer;
+      font-size: 18px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .2s ease;
+    }
+
+    .toggle:hover {
+      transform: scale(1.08);
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      margin-bottom: 26px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    nav .brand {
+      font-weight: 700;
+      letter-spacing: .5px;
+    }
+
+    nav .menu {
+      display: flex;
+      gap: 18px;
+    }
+
+    nav .menu a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color .2s;
+    }
+
+    nav .menu a:hover {
+      color: var(--accent);
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 40px 34px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      margin-bottom: 24px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+    }
+
+    .avatar {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(79, 124, 255, .35);
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .name {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .tagline {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .bio {
+      margin: 18px auto 0;
+      max-width: 520px;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .links {
+      margin-top: 26px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .link {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fg);
+      text-decoration: none;
+      transition: .2s;
+    }
+
+    .link:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 10px 24px rgba(79, 124, 255, .25);
+    }
+
+    .link svg {
+      width: 21px;
+      height: 21px;
+      fill: currentColor;
+    }
+
+    /* Sections */
+    .sec-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sec-title .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+
+    .sec-sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    /* Journal entries */
+    details.entry {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0 16px;
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, .35);
+      overflow: hidden;
+    }
+
+    [data-theme="dark"] details.entry {
+      background: rgba(255, 255, 255, .03);
+    }
+
+    details.entry summary {
+      cursor: pointer;
+      padding: 16px 4px;
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    details.entry summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.entry summary .date {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    details.entry summary .arrow {
+      color: var(--muted);
+      transition: transform .2s;
+    }
+
+    details.entry[open] summary .arrow {
+      transform: rotate(90deg);
+    }
+
+    details.entry .body {
+      padding: 0 4px 18px;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.8;
+    }
+
+    details.entry .body p {
+      margin-bottom: 10px;
+    }
+
+    /* Resources */
+    .res-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .res-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      background: rgba(255, 255, 255, .35);
+      transition: .2s;
+    }
+
+    [data-theme="dark"] .res-card {
+      background: rgba(255, 255, 255, .03);
+    }
+
+    .res-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(79, 124, 255, .18);
+    }
+
+    .res-card h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .res-card p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .res-card ul {
+      list-style: none;
+    }
+
+    .res-card li {
+      font-size: 13px;
+      margin: 6px 0;
+    }
+
+    .res-card li a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .res-card li a:hover {
+      text-decoration: underline;
+    }
+
+    .res-card .hint {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 28px;
+      letter-spacing: .5px;
+    }
+
+    /* 考研板块 */
+    .ky-block {
+      margin-bottom: 22px;
+    }
+
+    .ky-block h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .ky-info {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .ky-info li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .35);
+      font-size: 14px;
+    }
+
+    [data-theme="dark"] .ky-info li {
+      background: rgba(255, 255, 255, .03);
+    }
+
+    .ky-info li span {
+      color: var(--muted);
+    }
+
+    .ky-info li b {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .ky-progress {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .bar>span {
+      width: 64px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .track {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .track i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+
+    .bar em {
+      width: 38px;
+      text-align: right;
+      font-style: normal;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .ky-timeline {
+      list-style: none;
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .ky-timeline::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .ky-timeline li {
+      position: relative;
+      padding: 8px 0;
+    }
+
+    .ky-timeline li::before {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 14px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+
+    .ky-timeline .t {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .ky-timeline p {
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.7;
+      margin-top: 2px;
+    }
+
+    .ky-note {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .ky-note a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .ky-note a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        padding: 30px 20px;
+      }
+
+      nav .menu {
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <button class="toggle" id="themeToggle" title="切换明暗主题" aria-label="切换主题">🌙</button>
+
+  <nav>
+    <span class="brand">叶锋涛 · 个人空间</span>
+    <span class="menu">
+      <a href="#home">首页</a>
+      <a href="#journal">记录</a>
+      <a href="#honors">荣誉证书</a>
+      <a href="#resources">资料库</a>
+      <a href="#kaoyan">考研</a>
+    </span>
+  </nav>
+
+  <div class="container">
+    <!-- ============ 首页 / 关于 ============ -->
+    <header id="home" class="card hero">
+      <div class="avatar">叶</div>
+      <div class="name">叶锋涛</div>
+      <div class="tagline">网络工程 · 终身学习者</div>
+      <p class="bio">
+        这里是我记录成长、沉淀学习的地方。一边写笔记复盘，一边把资料分类收好，
+        希望能把零散的努力，慢慢攒成自己的知识体系。
+      </p>
+      <nav class="links">
+        <a class="link" href="#" title="GitHub"><svg viewBox="0 0 24 24">
+            <path
+              d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z" />
+          </svg></a>
+        <a class="link" href="#" title="邮箱"><svg viewBox="0 0 24 24">
+            <path
+              d="M2 5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5zm2 .5v.4l8 5 8-5v-.4H4zm16 1.7-7.5 4.7a1 1 0 0 1-1 0L4 7.2V19h16V7.2z" />
+          </svg></a>
+        <a class="link" href="#" title="微信"><svg viewBox="0 0 24 24">
+            <path
+              d="M8.7 3C4.9 3 1.8 5.6 1.8 8.8c0 1.8 1 3.4 2.6 4.5L3.6 15l2.3-1.2c.8.2 1.6.3 2.4.3h.6a4.8 4.8 0 0 1-.2-1.4c0-3 2.9-5.3 6.5-5.3h.6C15.4 4.9 12.4 3 8.7 3zm-2.6 3.2a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm5.2 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM22.2 13c0-2.6-2.6-4.7-5.8-4.7s-5.8 2.1-5.8 4.7 2.6 4.7 5.8 4.7c.7 0 1.4-.1 2-.3l1.9 1-.5-1.7c1.5-.9 2.4-2.2 2.4-3.7zm-7.7-.8a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6zm3.9 0a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z" />
+          </svg></a>
+        <a class="link" href="#" title="掘金"><svg viewBox="0 0 24 24">
+            <path
+              d="M12 2 3 7v10l9 5 9-5V7l-9-5zm-1 13H8v-2h3v2zm0-3H8v-2h3v2zm0-3H8V7h3v2zm5 6h-3v-2h3v2zm0-3h-3v-2h3v2zm0-3h-3V7h3v2z" />
+          </svg></a>
+      </nav>
+    </header>
+
+    <!-- ============ 记录 / Journal ============ -->
+    <section id="journal" class="card">
+      <div class="sec-title"><span class="dot"></span>记录</div>
+      <p class="sec-sub">随手记下学习复盘、想法和成长。把下面的示例条目改成你自己的内容即可（复制一段 &lt;details&gt; 就能加新的一篇）。</p>
+
+      <!-- 示例条目 1 -->
+      <details class="entry" open>
+        <summary><span>📌 开通了我的个人空间</span><span class="date">2026-08-17 ·示例 </span><span class="arrow">›</span>
+        </summary>
+        <div class="body">
+          <p>今天搭好了这个属于自己的小站，用来记录和存放学习资料。先立个 flag：每周至少沉淀一篇笔记。</p>
+          <p>（这是示例内容，删掉或替换成你的真实记录就好。）</p>
+        </div>
+      </details>
+
+      <!-- 示例条目 2 -->
+      <details class="entry">
+        <summary><span>📚 openEuler 学习笔记（一）：基础与包管理</span><span class="date">示例</span><span class="arrow">›</span>
+        </summary>
+        <div class="body">
+          <p>整理了 openEuler 的常用命令、DNF 软件包管理、服务管理（systemctl）等内容。</p>
+          <p>对应资料已放进「资料库 / openEuler与Linux」，详见该分类。</p>
+        </div>
+      </details>
+
+      <!-- 示例条目 3 -->
+      <details class="entry">
+        <summary><span>🛠 网络工程实验复盘：企业内网互联</span><span class="date">示例</span><span class="arrow">›</span></summary>
+        <div class="body">
+          <p>复盘了大型企业内网、运营商内网、自治系统间互联三个项目的配置思路与踩坑点。</p>
+          <p>实验报告与拓扑图放在「资料库 / 网络工程」。</p>
+        </div>
+      </details>
+
+      <!-- 示例条目 4 -->
+      <details class="entry">
+        <summary><span>🛠 考研学习资料</span><span class="date">示例</span><span class="arrow">›</span></summary>
+        <div class="body">
+          <p>今天增加了政治的相关笔记</p>
+        </div>
+      </details>
+
+      <!-- 示例条目 4 -->
+      <details class="entry">
+        <summary><span>🛠 软考备考学习资料</span><span class="date">示例</span><span class="arrow">›</span></summary>
+        <div class="body">
+          <p></p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============ 荣誉证书 / Honors ============ -->
+    <section id="honors" class="card">
+      <div class="sec-title"><span class="dot"></span>荣誉证书</div>
+      <p class="sec-sub">求学路上获得的奖励与证书（已归入「资料库/竞赛与证书/荣誉证书」，点击可查看原始文件）。</p>
+
+      <div class="res-grid">
+        <div class="res-card">
+          <h3>🏅 江西省职业院校技能大赛</h3>
+          <p>2025 年 · 学生赛获奖证书</p>
+          <ul>
+            <li><a href="获奖凭证\江西省职业院校技能大赛5G组网与运维\成绩单.jpg" target="_blank">查看证书 PDF</a></li>
+            <li><a href="资料库/竞赛与证书/荣誉证书/附件1：2025年江西省职业院校技能大赛学生赛拟获奖名单（高职组）_20251231114459A012.pdf"
+                target="_blank">拟获奖名单</a></li>
+          </ul>
+        </div>
+
+        <div class="res-card">
+          <h3>🎓 讯方奖学金</h3>
+          <p>讯方奖学金个人材料</p>
+          <ul>
+            <li><a href="资料库/竞赛与证书/荣誉证书/23网络01班叶锋涛讯方奖学金个人材料.zip" target="_blank">个人材料（zip）</a></li>
+          </ul>
+        </div>
+
+        <div class="res-card">
+          <h3>📜 国家励志奖学金</h3>
+          <p>2024-2025 学年</p>
+          <ul>
+            <li><a href="资料库/竞赛与证书/荣誉证书/XX学院XX班XX（学生姓名）2024-2025学年国家励奖学金个人事迹材料.docx" target="_blank">个人事迹材料</a></li>
+          </ul>
+        </div>
+
+        <div class="res-card">
+          <h3>📋 获奖与个人事迹</h3>
+          <p>获奖汇总 &amp; 个人事迹</p>
+          <ul>
+            <li><a href="资料库/竞赛与证书/荣誉证书/获奖.docx" target="_blank">获奖.docx</a></li>
+            <li><a href="获奖凭证/华为认证.zip" target="_blank">华为认证</a></li>
+            <li><a href="资料库/竞赛与证书/荣誉证书/个人事迹23网络01班叶锋涛.docx" target="_blank">个人事迹</a></li>
+            <li><a href="获奖凭证/第十二届“大唐杯”全国大学生新一代信息通信技术大赛/b52c06294a32dd2baf109d6bbe78eb6.jpg"
+                target="_blank">全国大学生新一代信息通信技术大赛</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 学习资料库 / Resources ============ -->
+    <section id="resources" class="card">
+      <div class="sec-title"><span class="dot"></span>学习资料库</div>
+      <p class="sec-sub">把资料文件丢进 <code>资料库/对应分类</code> 文件夹，再在下面加一条链接就能上架。分类可按需增删。</p>
+
+      <div class="res-grid">
+        <div class="res-card">
+          <h3>🌐 网络工程</h3>
+          <p>路由交换、协议、实验报告、拓扑图</p>
+          <ul>
+            <li><a href="资料库/网络工程/项目1 大型企业内网互联.docx" target="_blank">项目1 大型企业内网互联</a></li>
+            <li><a href="资料库/网络工程/项目2 运营商内网互联.docx" target="_blank">项目2 运营商内网互联</a></li>
+            <li><a href="资料库/网络工程/项目3 自治系统间网络互联.docx" target="_blank">项目3 自治系统间网络互联</a></li>
+            <li><a href="资料库/网络工程/项目3 自治系统间网络互联%282%29.docx" target="_blank">项目3 自治系统间网络互联(2)</a></li>
+            <li><a href="资料库/网络工程/23网络01 邓铭%281%29.sql" target="_blank">SQL练习 · 邓铭</a></li>
+            <li><a href="资料库/网络工程/23网络01班 曹雅瑾 m.sql" target="_blank">SQL练习 · 曹雅瑾</a></li>
+            <li><a href="资料库/网络工程/23网络02班蔡康丽%281%29.sql" target="_blank">SQL练习 · 蔡康丽</a></li>
+            <li><a href="资料库/网络工程/23网络01 杨泽楠.txt" target="_blank">SQL练习 · 杨泽楠</a></li>
+          </ul>
+        </div>
+
+        <div class="res-card">
+          <h3>🐧 openEuler 与 Linux</h3>
+          <p>命令、包管理、运维笔记</p>
+          <ul>
+            <li><a href="资料库/openEuler与Linux/openEuler笔记-10.16.txt" target="_blank">10.16 笔记</a></li>
+            <li><a href="资料库/openEuler与Linux/openEuler笔记-10.18.txt" target="_blank">10.18 笔记</a></li>
+            <li><a href="资料库/openEuler与Linux/202410.25_openEuler笔记.txt" target="_blank">10.25 笔记</a></li>
+            <li><a href="资料库/openEuler与Linux/10.23直播openEuler笔记%281%29.txt" target="_blank">10.23 直播笔记</a></li>
+            <li><a href="资料库/openEuler与Linux/openEuler笔记%281%29.txt" target="_blank">openEuler 笔记</a></li>
+          </ul>
+        </div>
+
+        <div class="res-card">
+          <h3>☁️ 云计算与运维</h3>
+          <p>云原生、虚拟化、自动化</p>
+          <ul>
+            <li class="hint">（把文件放进「资料库/云计算与运维」后在此加链接）</li>
+          </ul>
+        </div>
+
+        <div class="res-card">
+          <h3>🏆 竞赛与证书</h3>
+          <p>大唐杯、华为 ICT 大赛等</p>
+          <ul>
+            <li><a href="资料库/竞赛与证书/云赛道-数据方向资料·华为ICT大赛.txt" target="_blank">华为 ICT 大赛资料</a></li>
+            <li><a href="资料库/竞赛与证书/荣誉证书/江西省职业院校技能大赛证书.pdf" target="_blank">技能大赛证书</a></li>
+            <li class="hint">更多荣誉证书见上方「荣誉证书」板块</li>
+          </ul>
+        </div>
+
+        <div class="res-card">
+          <h3>📁 其他资料</h3>
+          <p>不便分类的杂项</p>
+          <ul>
+            <li><a href="资料库/其他/1.大数据时代.pdf" target="_blank">大数据时代</a></li>
+            <li><a href="资料库/其他/第4章 模拟信号的数字化.pdf" target="_blank">模拟信号数字化</a></li>
+            <li><a href="资料库/其他/第1章绪论.ppt" target="_blank">通信绪论（ppt）</a></li>
+          </ul>
+        </div>
+
+        <div class="res-card">
+          <h3>📚 考研备考</h3>
+          <p>目标院校、公共课、专业课资料</p>
+          <ul>
+            <li class="hint">（把备考资料放进「资料库/考研」后在此加链接）</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 考研备考 / Postgraduate ============ -->
+    <section id="kaoyan" class="card">
+      <div class="sec-title"><span class="dot"></span>考研备考</div>
+      <p class="sec-sub">我的考研目标与复习进度。下面的内容都是占位示例，直接改成你自己的即可（进度条改 style="width: 百分比"）。</p>
+
+      <div class="ky-block">
+        <h3>🎯 目标院校与专业</h3>
+        <ul class="ky-info">
+          <li><span>目标院校</span><b>待填写</b></li>
+          <li><span>报考专业</span><b>待填写</b></li>
+          <li><span>初试科目</span><b>政治 / 英语 / 数学 / 专业课</b></li>
+          <li><span>目标总分</span><b>待填写</b></li>
+        </ul>
+      </div>
+
+      <div class="ky-block">
+        <h3>📊 复习进度</h3>
+        <div class="ky-progress">
+          <div class="bar"><span>政治</span>
+            <div class="track"><i style="width:30%"></i></div><em>30%</em>
+          </div>
+          <div class="bar"><span>英语</span>
+            <div class="track"><i style="width:45%"></i></div><em>45%</em>
+          </div>
+          <div class="bar"><span>数学</span>
+            <div class="track"><i style="width:25%"></i></div><em>25%</em>
+          </div>
+          <div class="bar"><span>专业课</span>
+            <div class="track"><i style="width:15%"></i></div><em>15%</em>
+          </div>
+        </div>
+      </div>
+
+      <div class="ky-block">
+        <h3>🗓 备考时间线</h3>
+        <ul class="ky-timeline">
+          <li><span class="t">基础阶段（现在～8月）</span>
+            <p>过一遍教材，夯实知识点，整理笔记。</p>
+          </li>
+          <li><span class="t">强化阶段（9～10月）</span>
+            <p>刷真题、专题突破、查漏补缺。</p>
+          </li>
+          <li><span class="t">冲刺阶段（11～12月）</span>
+            <p>模拟考试、背政治、稳定心态。</p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="ky-block">
+        <h3>📂 备考资料</h3>
+        <p class="ky-note">资料存放在「资料库/考研」，<a href="资料库/考研/">点击打开文件夹</a>（或在「资料库」板块的考研备考分类里逐项查看）。</p>
+      </div>
+    </section>
+
+    <div class="footer">© <span id="year"></span> 叶锋涛 · 记录与成长 · 纯静态搭建</div>
+  </div>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    var btn = document.getElementById("themeToggle");
+    var root = document.documentElement;
+    var saved = localStorage.getItem("theme");
+    if (saved) root.setAttribute("data-theme", saved);
+    function sync() { btn.textContent = root.getAttribute("data-theme") === "dark" ? "☀️" : "🌙"; }
+    sync();
+    btn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+      sync();
+    });
+  </script>
+</body>
+
+</html>
